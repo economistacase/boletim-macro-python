@@ -46,6 +46,12 @@ on:
     # Mesma redundancia, pela mesma razao.
     - cron: "23 12 8-15 * *"
     - cron: "23 17 8-15 * *"
+  # Gatilho externo (Cloudflare Worker, ver cloudflare/README.md). E o relogio
+  # de verdade: diferente de `schedule`, chega na hora. NAO atalha o portao de
+  # proposito — veja o comentario em "Decidir se gera o boletim".
+  repository_dispatch:
+    types: [boletim-agendado]
+
   workflow_dispatch:
     inputs:
       data_ref:
@@ -102,6 +108,10 @@ jobs:
         id: check
         run: |
           SEMANA=false
+          # Só a execucao manual atalha a regra da semana: ali existe uma pessoa
+          # decidindo. `repository_dispatch` e automatico e por isso cai no
+          # `else`, como `schedule` — se atalhasse, o Worker publicaria um
+          # segundo boletim por semana todo dia.
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             SEMANA=true   # execução manual sempre roda
           else
@@ -173,7 +183,10 @@ jobs:
         run: |
           set -o pipefail   # falha do claude não pode ser mascarada pelo tee
           DATA="${{ github.event.inputs.data_ref }}"
-          if [ -z "$DATA" ]; then DATA=$(date -u +%F); fi
+          # Mesmo fuso do portao. Com UTC, um disparo entre 21h e meia-noite de
+          # Brasilia — possivel agora que a tarefa local recupera execucoes
+          # perdidas — rotularia o boletim com a data do dia seguinte.
+          if [ -z "$DATA" ]; then DATA=$(TZ=America/Sao_Paulo date +%F); fi
           echo "DATA=$DATA" >> "$GITHUB_ENV"
           claude -p "/gerar-boletim $DATA" \
             --allowedTools "Bash,Read,Write,Edit,Agent" \

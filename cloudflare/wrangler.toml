@@ -1,0 +1,23 @@
+name = "boletim-macro-gatilho"
+main = "worker.js"
+compatibility_date = "2026-12-07"
+
+# O repositorio e publico; nao e segredo e fica em texto claro de proposito,
+# para o Worker nao ter nada configuravel escondido.
+[vars]
+REPO = "economistacase/boletim-macro-python"
+
+# Horarios em UTC. Brasilia = UTC-3.
+#
+#   20 10 * * 1-4   -> 07:20 BRT, seg a qui: o disparo que faz o boletim estar
+#                      no ar antes das 10h.
+#   20 11 * * 1-4   -> 08:20 BRT: segunda tentativa. Inofensiva por construcao,
+#                      porque o portao recusa se a semana ja tem boletim.
+#   20 12 8-15 * *  -> 09:20 BRT, dias 8 a 15: janela de divulgacao do IPCA,
+#                      em que o portao tem gatilho proprio e independente.
+#
+# Sao tres, e nao mais, porque o plano gratuito permite 5 Cron Triggers por
+# conta e ha documentacao antiga falando em 3 por Worker. Tres cabe nas duas
+# leituras e deixa folga para outro projeto na mesma conta.
+[triggers]
+crons = ["20 10 * * 1-4", "20 11 * * 1-4", "20 12 8-15 * *"]
