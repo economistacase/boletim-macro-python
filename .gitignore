@@ -35,3 +35,6 @@ venv/
 .env
 *.key
 api.txt
+
+# Log do vigia externo (roda no agendador da maquina, nao no Actions)
+logs/vigia.log
