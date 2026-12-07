@@ -8,6 +8,21 @@ on:
     # uma falha na terca sao cobertos pelo dia seguinte, sem gerar boletim em
     # duplicidade quando a primeira tentativa deu certo.
     #
+    # ESTES CRONS SAO A RESERVA, NAO O GATILHO PRINCIPAL.
+    #
+    # O gatilho principal e `python/vigia_boletim.py`, agendado na maquina do
+    # autor para rodar de 20 em 20 minutos entre 07:20 e 09:40 (BRT) e pedir
+    # workflow_dispatch assim que a semana estiver sem boletim. A razao e que o
+    # evento `schedule` do Actions nao entrega em hora marcada: medido neste
+    # repositorio, o atraso cresceu de 0,4h em agosto/2026 para 13,2h no fim de
+    # novembro, e em 07/12 o evento foi descartado. Com atraso dessa ordem nao
+    # existe horario de publicacao; so existe "em algum momento do dia".
+    #
+    # Os crons abaixo seguem valendo para o dia em que a maquina do autor
+    # estiver desligada: o boletim sai tarde, mas sai. Disparo em duplicidade
+    # nao gera boletim em duplicidade, porque o portao abaixo so libera a
+    # geracao se a semana ainda nao tiver boletim.
+    #
     # Tres horarios por dia, e nenhum deles na virada da hora. O GitHub nao
     # garante entrega do evento `schedule`: em periodos de fila ele atrasa (os
     # disparos deste repositorio chegaram de 8 a 13 horas tarde ao longo de
@@ -16,8 +31,7 @@ on:
     # minuto :00 de uma hora redonda e o pior horario possivel, porque e onde
     # todo mundo agenda. Como o portao abaixo so libera a geracao se a semana
     # ainda nao tiver boletim, disparo repetido nao gera duplicidade: as
-    # tentativas seguintes terminam em segundos sem publicar nada. Sao tres
-    # bilhetes para a mesma rifa, nao tres boletins.
+    # tentativas seguintes terminam em segundos sem publicar nada.
     - cron: "37 10 * * 1-4"
     - cron: "37 14 * * 1-4"
     - cron: "37 18 * * 1-4"

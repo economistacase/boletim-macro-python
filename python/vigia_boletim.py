@@ -66,6 +66,10 @@ ASSUNTO = re.compile(r"^Boletim macro (\d{4}-\d{2}-\d{2}) \[bot\]")
 
 # Ultimo cron do dia: 18:37 UTC. Depois desta hora local, um boletim ausente
 # nao e mais questao de esperar.
+# Hora local a partir da qual o vigia age, quando ele e apenas a rede de
+# seguranca do cron: 18:37 UTC e o ultimo cron do dia. Como gatilho primario o
+# valor passa a ser 0 — ele age na primeira batida do dia, e e o cron do Actions
+# que fica de reserva.
 HORA_PADRAO = 17
 
 
@@ -85,6 +89,34 @@ def ultimo_boletim():
         if m:
             return date.fromisoformat(m.group(1))
     return None
+
+
+def em_execucao():
+    """Ja existe execucao enfileirada ou em andamento?
+
+    Como gatilho primario o vigia roda de 20 em 20 minutos, e a pipeline leva
+    alguns minutos para commitar. Sem esta checagem, a batida seguinte ainda
+    veria a semana sem boletim e pediria um segundo disparo: o grupo de
+    concorrencia o enfileiraria e o portao o descartaria no fim, sem duplicar
+    nada, mas gastando uma execucao a troco de nada. Se a execucao em curso
+    fracassar, a batida seguinte nao encontra nada em andamento e tenta de
+    novo — a retentativa continua intacta.
+    """
+    if not shutil.which("gh"):
+        return False
+    r = subprocess.run(
+        ["gh", "run", "list", "--workflow", WORKFLOW, "--repo", REPO,
+         "--limit", "5", "--json", "status"],
+        capture_output=True, text=True,
+    )
+    if r.returncode != 0:
+        return False
+    try:
+        return any(x.get("status") in ("queued", "in_progress", "waiting",
+                                       "requested", "pending")
+                   for x in json.loads(r.stdout))
+    except (ValueError, AttributeError):
+        return False
 
 
 def disparar():
@@ -141,9 +173,12 @@ def avaliar(hoje, agora_hora, ultimo, apos_hora):
             f"locais ({quando})"
         )
 
+    # Como gatilho primario (apos_hora = 0) nao ha cron vencido a invocar: a
+    # razao de agir e simplesmente que hoje e dia de gerar e falta o boletim.
+    razao = ("e dia de gerar" if apos_hora <= 0
+             else f"os crons de {hoje.isoformat()} ja venceram")
     return "pendente", (
-        f"falta o boletim da semana de {segunda.isoformat()} e os crons de "
-        f"{hoje.isoformat()} ja venceram ({quando})"
+        f"falta o boletim da semana de {segunda.isoformat()} e {razao} ({quando})"
     )
 
 
@@ -174,7 +209,9 @@ def main(argv=None):
     codigo = 1 if estado == "perdida" else 0
 
     if estado == "pendente":
-        if a.disparar:
+        if a.disparar and em_execucao():
+            linhas.append("  disparo: dispensado, ja ha execucao em andamento")
+        elif a.disparar:
             ok, msg = disparar()
             linhas.append(f"  disparo: {msg}")
             codigo = 0 if ok else 1
