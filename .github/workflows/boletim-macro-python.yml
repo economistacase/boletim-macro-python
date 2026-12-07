@@ -7,7 +7,20 @@ on:
     # tiver boletim publicado — e so nesse caso. Assim um feriado na segunda ou
     # uma falha na terca sao cobertos pelo dia seguinte, sem gerar boletim em
     # duplicidade quando a primeira tentativa deu certo.
-    - cron: "0 10 * * 1-4"
+    #
+    # Tres horarios por dia, e nenhum deles na virada da hora. O GitHub nao
+    # garante entrega do evento `schedule`: em periodos de fila ele atrasa (os
+    # disparos deste repositorio chegaram de 8 a 13 horas tarde ao longo de
+    # novembro/2026) e pode simplesmente descartar o evento, como aconteceu em
+    # 07/12/2026 — segunda-feira, workflow ativo, nenhuma execucao criada. O
+    # minuto :00 de uma hora redonda e o pior horario possivel, porque e onde
+    # todo mundo agenda. Como o portao abaixo so libera a geracao se a semana
+    # ainda nao tiver boletim, disparo repetido nao gera duplicidade: as
+    # tentativas seguintes terminam em segundos sem publicar nada. Sao tres
+    # bilhetes para a mesma rifa, nao tres boletins.
+    - cron: "37 10 * * 1-4"
+    - cron: "37 14 * * 1-4"
+    - cron: "37 18 * * 1-4"
     # (2) Divulgacao do IPCA: todo dia 8 a 15, 12:00 UTC = 09:00 BRT, mesma
     # janela do repositorio relatorio-ipca. A data de divulgacao varia de mes
     # para mes (em novembro/2026 o IBGE divulgou no dia 12), entao em vez de
@@ -16,7 +29,9 @@ on:
     # mes anterior ate a segunda seguinte, enquanto o Painel IPCA do mesmo
     # autor ja teria atualizado — dois produtos assinados dizendo coisas
     # diferentes sobre a inflacao corrente.
-    - cron: "0 12 8-15 * *"
+    # Mesma redundancia, pela mesma razao.
+    - cron: "23 12 8-15 * *"
+    - cron: "23 17 8-15 * *"
   workflow_dispatch:
     inputs:
       data_ref:

@@ -128,6 +128,11 @@ Itens gerais que sempre se aplicam, independente da especificação detalhada de
 - YAML `author` contém "Raimundo Casé" (com qualquer sufixo)?
 - Botão `<button class="print-btn"...>` presente?
 - Rodapé com "Raimundo Casé - economista" e fontes (BCB, IBGE) presente no final?
+- A "Semana de referência" aparece em `dd/mm/aa` (ex.: `07/12/26`) no `subtitle`
+  do YAML **e** no rodapé? Data em ISO (`2026-12-07`), com mês por extenso, ou com
+  ano de quatro dígitos nesses dois lugares é falha de **estilo** — exceto se o dia
+  ou o mês estiverem trocados em relação à data de referência da rodada, que é
+  falha de **dados**.
 
 ### 5. Tom Institucional
 Texto objetivo, sem adjetivos exagerados ("cirúrgico", "destrava", "pujante", "expressivo" como magnitude).
