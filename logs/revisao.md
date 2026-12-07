@@ -1,27 +1,21 @@
 ok
-Rodada 2 (final). Auditoria completa do documento, não apenas dos trechos alterados. Nenhuma falha de classe `dados` ou `estilo`.
 
-Itens conferidos sem falha:
-- Item 1, fidelidade numérica: a tabela é renderizada a partir do resumo.csv e os valores conferem (IPCA 0.14, Câmbio 5.55, Selic 13.75, IBC-Br 109.78, com as variações). A nota de rodapé do IBC-Br está presente e idêntica à especificação. O rodapé de fontes está correto.
-- Item 2, coerência direcional: todas as frases comparativas batem com o sinal da conta e com a palavra em negrito do contexto.md.
-  - IPCA: 0,14 vs. 0,82 é desaceleração de 0,68 p.p.; 4,63 vs. 4,58 é alta de 0,05 p.p.; 0,14 vs. 0,09 é maior.
-  - Selic: queda de 1,25 p.p. nas duas janelas.
-  - IBC-Br: queda de 0,25%, retração de 0,01%, crescimento de 1,39%.
-  - Câmbio: o real se desvalorizou em todas as janelas.
-- Item 2b, fonte única: números e datas conferem com o contexto.md, o resumo.csv e o contexto_cambio.md. Isso inclui:
-  - a série do acumulado do IPCA (mínimo 4,14% em março e máximo 4,72% em maio desde fevereiro);
-  - os fechamentos mensais do câmbio;
-  - a trajetória da Selic;
-  - a sequência do IBC-Br (111,28 em maio, 110,32, 109,92, 110,05 e 109,78; "três recuos em quatro meses" confere);
-  - o nível atual 1,35% abaixo do máximo.
-  Não há sinal duplo. Não há evento externo, Focus, PIB ou fiscal. Não há rótulo de política nem posicionamento em faixa. As fontes estão corretas: IBGE para o IPCA; BCB para Selic, Câmbio e IBC-Br.
-- Item 2c, análise positiva: os parágrafos 3 e a Síntese ancoram-se em canal, defasagem qualitativa ("alguns trimestres", "entre dois e quatro trimestres") e magnitude do resumo.csv. Não há meta-comentário sobre os dados. Não há expectativa atribuída a terceiros. Não há parâmetro numérico de estimação. As frases que a rodada 1 apontou (composição setorial, efeito de base de 2025, "ganho do ano concentrado", "significado local", "próximos dados") foram removidas.
-- Item 2d, resíduo cambial: o resíduo é descrito como "o que não é explicado pelo dólar global". Não é chamado de doméstico, interno ou local. Os números (2,51%/0,13 p.p.; 6,39%/5,52 p.p.; 5,13%/1,07 p.p.) conferem com o contexto_cambio.md.
-- Item 2e, Selic: todas as citações do nível trazem "desde 17/09/2026". Os cortes aparecem como fatos datados. Não há afirmação sobre trajetória atual ou futura do Copom. "Patamar estável desde 17/09/2026" é fato verificável na série.
-- Item 3, gráficos: os quatro seguem a seção 6 do redator_relatorio.md (tipo de traço, hline apenas na Selic, duas séries no IBC-Br). Todos têm plot_bgcolor e fig.show(). Não há add_annotation. Cada gráfico tem parágrafo de fonte separado.
-- Item 4: YAML com author "Raimundo Casé", botão print-btn, identidade e rodapé completos.
-- Item 5, tom: institucional, sem adjetivos vetados.
+Rodada 2 de 2: auditoria completa de boletim_2026-12-07.qmd contra resumo.csv, contexto.md e contexto_cambio.md. Nenhuma falha encontrada.
 
-Observação sem bloqueio e sem classificação de falha: a última frase da Síntese (linha 278) liga duas ideias de forma truncada ("As duas últimas medidas são da série original e contrastam entre si, com o IPCA em 12 meses em 4,63%..."). Todos os números estão corretos e a frase não afirma nada falso. A redação poderia separar o contraste 1,39% vs. -0,01% da comparação com o IPCA.
+Correções da rodada 1 verificadas:
+- Linha 87: Selic citada com data ("13,75% desde 17/09/2026"). Resolvido.
+- Linha 142: "o menor dos fechamentos mensais de junho a dezembro/2026" confere com a tabela de fechamentos do contexto.md (5,0773 é o menor dos sete valores). Resolvido.
+- Linha 144: "em grande parte, não explicado pelo dólar global" é compatível com contexto_cambio.md (1,97 p.p. de 2,17%). A frase sobre "maior parte da desvalorização" foi removida. Resolvido.
+- Linha 235: removidos "maior parte da transmissão" e a atribuição ao efeito de base de setembro/2025. A divergência entre -0,01% e 1,39% é explicada por janelas distintas, como no contexto.md. Resolvido.
 
-Observações sobre a especificação (redator_relatorio.md): nenhuma inconsistência metodológica encontrada.
+Itens conferidos e aprovados:
+- Tabela: valores lidos do resumo.csv (IPCA 0.14, Câmbio 5.67, Selic 13.75, IBC-Br 109.78 e variações). Nota do IBC-Br e fontes (IBGE para IPCA; BCB para Selic, Câmbio e IBC-Br) presentes.
+- Coerência direcional: todas as comparações conferem com o contexto.md (desaceleração de 0,68 p.p., alta de 0,05 p.p., maior em 0,05 p.p., queda de 0,25%, 1,35% abaixo do máximo, 1,25 p.p. abaixo de 15,00%, alta de 0,12% em agosto, quedas de 0,86% e 0,36%). Nenhuma inversão.
+- Fonte única: números, datas e trajetórias existem em contexto.md, resumo.csv ou contexto_cambio.md. Decomposição cambial confere (2,17%, 0,20%, 1,97 p.p.; 3,06%, 6,60%, -3,54 p.p.). "Três altas sucessivas" (out, nov, dez) confere com a tabela de fechamentos.
+- Resíduo cambial descrito como "não explicado pelo dólar global", sem rótulo doméstico/interno/local.
+- Selic: sem afirmação de trajetória em curso ou futura; cortes descritos como fatos datados; nível sempre acompanhado de data (linhas 22, 87, 183, 235, 277).
+- Análise positiva: sem meta-comentário, sem expectativa atribuída a terceiros, sem eventos externos, sem parâmetro numérico de estimação (apenas faixas qualitativas).
+- Sem sinal duplo, sem rótulo estático de política, sem posicionamento em faixa.
+- Gráficos conforme a seção 6 do redator_relatorio.md: tipos de traço, séries, hline apenas na Selic, plot_bgcolor, fig.show() e fontes em parágrafo HTML separado.
+- YAML author "Raimundo Casé"; subtitle e rodapé com "07/12/26"; botão print-btn; rodapé com "Raimundo Casé - economista" e fontes BCB/IBGE.
+- Tom institucional adequado.
